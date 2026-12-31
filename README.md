@@ -1,61 +1,126 @@
-# Berry — Web Technologies Assignment 03
+# Berry: tutoring marketplace
 
-## Assignment
-Extend the Berry website from Assignments 01 and 02 with JavaScript CRUD operations, Local Storage, search/filter, and Axios API integration.
+Berry helps students in Pakistan find, book and learn from tutors. Students search by meaning as well as keywords, chat or call a tutor, book a free time, pay, and learn on a shared live whiteboard. Tutors manage listings, bookings and free articles. Admins keep the marketplace safe.
 
-## Existing project preserved
-- Original five Berry pages and responsive Tailwind CSS visual identity
-- HTML5 semantic structure
-- Shared navigation and footer
-- Existing Formspree contact form
-- Existing sign-in/sign-up front-end interactions
+**Live app:** _add your URL_ · **API:** _add your URL_ · **Report:** [docs/REPORT.pdf](docs/REPORT.pdf) · **API reference:** [docs/API.md](docs/API.md)
 
-## Assignment 03 additions
-### 1. JavaScript CRUD + Local Storage
-Open **Workspace** from the navigation. Users can:
-- Create records with title, category, priority and description
-- Read and display records dynamically
-- Update existing records
-- Delete individual records (with confirmation)
-- Save and retrieve records using `localStorage.setItem()` and `localStorage.getItem()`
-- Search across record fields and filter by category
+Web Technology semester project. It grew out of Berry Assignments 01 to 03: the brand, pages and Workspace (now the Study planner) were carried over and rebuilt in React.
 
-JavaScript array methods used include `map()`, `filter()`, `find()`, `some()` and `every()`.
+## Technology
 
-### 2. Axios GET + Public API
-The Workspace page loads product data from the free DummyJSON Products API:
-- Endpoint: `https://dummyjson.com/products?limit=8&select=title,description,price,thumbnail,category,rating`
-- Axios CDN: `https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js`
-- Request method: `axios.get()`
-- Products are rendered dynamically as responsive cards with loading and error states.
-- API documentation: https://dummyjson.com/docs/products
+| Layer | Used |
+|---|---|
+| Frontend | React, Vite, React Router, Tailwind CSS, Context API |
+| Backend | Node.js, Express, Firebase Admin SDK, Zod |
+| Database and login | Cloud Firestore, Firebase Authentication (email and Google) |
+| Files | Cloudinary, uploaded through the server |
+| Search | Keyword + Fuse.js + Gemini embeddings with Firestore vector search |
+| Extras | CKEditor 5, Fabric.js, WebRTC, Stripe (test mode), Google Maps or OpenStreetMap, react-select, react-phone-number-input |
 
-## Project structure
+## Folders
+
 ```text
-Berry-Web-Assignment-02-Semantic-HTML5-main/
-├── index.html
-├── assets/
-│   ├── images/favicon.svg
-│   ├── js/
-│   │   ├── main.js
-│   │   └── workspace.js
-│   └── style.css
-├── src/
-│   └── pages/
-│       ├── about.html
-│       ├── contact.html
-│       ├── signin.html
-│       ├── signup.html
-│       └── workspace.html
-└── README.md
+backend/
+  src/config        environment and Firebase Admin
+  src/routes        URLs and their middleware
+  src/controllers   read the request, send the response
+  src/services      business logic (search, bookings, payments, storage...)
+  src/middleware    login, roles, validation, errors
+  scripts/          seed data, make an admin, rebuild embeddings
+  test/             unit tests, and rules/API tests for the emulators
+frontend/src/
+  pages/            public, auth, app and admin pages
+  components/       layout, ui, chat, canvas and maps
+  context/          shared state: login, notifications, calls, toasts
+  hooks/  routes/  config/  utils/
+firestore.rules     who can read and write what
+firestore.indexes.json
 ```
 
-## Testing
-1. Open `src/pages/workspace.html` through the deployed website.
-2. Add at least two records.
-3. Edit one record and delete another.
-4. Search for a record and filter by category.
-5. Refresh the page; saved records should remain.
-6. Confirm product cards load from DummyJSON and test the Reload API data button.
+## Set up
 
-**Note:** Local Storage is browser/device-specific. Records do not sync across devices or browsers.
+You need Node.js 20 or newer.
+
+1. **Firebase.** In the [console](https://console.firebase.google.com) create a project, then:
+   - Authentication > Sign-in method: turn on **Email/Password** and **Google**.
+   - Firestore Database: create the **(default)** database in production mode.
+   - Project settings > General: add a **Web app** and copy its config into `frontend/.env`.
+   - Project settings > Service accounts: **Generate new private key**. Save it as `backend/service-account.json` (Git ignores it).
+2. **Environment files.** Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`, then fill them in. See the table below.
+3. **Rules and indexes.** From the project folder:
+   ```
+   npx firebase-tools login
+   npx firebase-tools deploy --only firestore --project YOUR_PROJECT_ID
+   ```
+   Wait until every index says **Enabled** in the console.
+4. **Install, seed and run.**
+   ```
+   cd backend
+   npm install
+   npm run seed
+   npm run dev
+   ```
+   In a second terminal:
+   ```
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Open http://localhost:5173.
+
+### Environment variables
+
+| File | Name | Needed for |
+|---|---|---|
+| backend | `FIREBASE_PROJECT_ID`, and `FIREBASE_SERVICE_ACCOUNT_PATH` or `FIREBASE_SERVICE_ACCOUNT_JSON` | everything |
+| backend | `CLIENT_URL`, `CORS_ORIGINS` | the website's address |
+| backend | `GEMINI_API_KEY` | semantic search ([free key](https://aistudio.google.com/apikey)). After adding it run `npm run reindex` |
+| backend | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | uploads. Without them, development saves to a local folder |
+| backend | `STRIPE_SECRET_KEY` (`sk_test_...`), `STRIPE_WEBHOOK_SECRET` | payments |
+| backend | `GOOGLE_MAPS_SERVER_KEY` | "Find on map" (Geocoding API) |
+| backend | `SEED_PASSWORD` | password for the demo accounts |
+| frontend | `VITE_API_URL`, `VITE_FIREBASE_*` | everything |
+| frontend | `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_MAP_ID` | Google Maps. Without them, OpenStreetMap is used |
+
+Google Maps needs a billing account on Google Cloud. If you use it, turn on **Maps JavaScript API**, **Places API (New)**, **Routes API** and **Geocoding API**. Limit the browser key to your website addresses and the server key to the Geocoding API.
+
+## Demo accounts
+
+`npm run seed` creates these. The password is whatever you set as `SEED_PASSWORD`; share it with your instructor privately, not here.
+
+| Email | Role |
+|---|---|
+| admin@berry.example.com | admin |
+| ayesha@, bilal@, hina@berry.example.com | tutor |
+| omar@, zara@berry.example.com | student |
+
+To make your own account an admin, sign up, then run `npm run make-admin -- you@example.com`.
+
+Test card for Stripe: `4242 4242 4242 4242`, any future date, any CVC.
+
+## Tests
+
+```
+cd backend
+npm test
+```
+
+The rules and API tests need the Firebase emulators, which need Java 25 or newer. Run `npm run emulators` in one terminal and `npm run test:emulator` in another.
+
+## Deploy to Vercel
+
+Create two Vercel projects from the same repository.
+
+1. **Backend:** root directory `backend`. Add the backend variables. Use `FIREBASE_SERVICE_ACCOUNT_JSON` (the whole file on one line) instead of the path. Set `NODE_ENV` to `production`.
+2. **Frontend:** root directory `frontend`. Set `VITE_API_URL` to `https://YOUR-API.vercel.app/api` plus the Firebase values.
+3. Set the backend's `CLIENT_URL` and `CORS_ORIGINS` to the frontend's address and redeploy.
+4. Firebase > Authentication > Settings > **Authorized domains**: add the frontend's domain.
+5. Stripe (test mode) > Webhooks: add `https://YOUR-API.vercel.app/api/payments/webhook` for `checkout.session.completed`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+6. Cloudinary > Settings > Security: allow delivery of PDF files if you want PDF chat attachments on a free account.
+
+## Known limits
+
+- Search loads up to 1,000 live listings into the server's memory for keyword and fuzzy matching. A larger site would need a search service.
+- Chat search covers the latest 500 messages of a conversation.
+- Calls use a public STUN server. Some strict networks also need a TURN relay.
+- If two people move the same whiteboard shape at once, the last change wins.
