@@ -94,5 +94,5 @@ await db.doc("reviews/seed-1").set({
 await db.doc("listings/seed-1").update({ ratingAvg: 5, ratingCount: 1 });
 
 console.log(`Seeded ${people.length} users, ${categories.length} categories, ${listings.length} listings and ${articles.length} articles.`);
-console.log(isConfigured() ? `${embedded} listings have embeddings.` : "No GEMINI_API_KEY, so semantic search is off. Add it and run: npm run reindex");
+console.log(isConfigured() ? `${embedded} listings have embeddings.` : "No JINA_API_KEY, so semantic search is off. Add it and run: npm run reindex");
 console.log(`Demo accounts (password is your SEED_PASSWORD): ${people.map((p) => `${p[0]}@berry.example.com (${p[1]})`).join(", ")}`);

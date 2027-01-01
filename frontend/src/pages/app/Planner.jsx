@@ -16,7 +16,7 @@ export function Planner() {
   const [editing, setEditing] = useState(null);
   const [search, setSearch] = useState("");
   const [run, busy] = useAction();
-  const { data, loading } = useLive(() => query(collection(db, "tasks"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(200)), [uid]);
+  const { data, loading, error } = useLive(() => query(collection(db, "tasks"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(200)), [uid]);
   const reset = () => { setForm(blank); setEditing(null); };
   const submit = async (e) => {
     e.preventDefault();
@@ -40,7 +40,7 @@ export function Planner() {
         <div>
           <Input aria-label="Search tasks" type="search" placeholder="Search tasks" value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="mt-4">
-            {loading ? <Spinner /> : tasks.length === 0 ? <Empty title={search ? "No tasks match" : "Nothing planned yet"} /> : (
+            {loading ? <Spinner /> : error ? <Empty title="Tasks could not be loaded">Please refresh the page.</Empty> : tasks.length === 0 ? <Empty title={search ? "No tasks match" : "Nothing planned yet"} /> : (
               <ul className="space-y-3">{tasks.map((t) => (
                 <li key={t.id} className="card flex items-start gap-3">
                   <input type="checkbox" aria-label={`Done: ${t.title}`} checked={t.done} onChange={() => run(() => updateDoc(doc(db, "tasks", t.id), { done: !t.done }))} className="mt-1 h-5 w-5 accent-rose-600" />

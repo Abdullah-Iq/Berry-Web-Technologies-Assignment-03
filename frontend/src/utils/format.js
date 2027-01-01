@@ -7,6 +7,7 @@ const using = (f) => (v) => { const d = toDate(v); return d ? f.format(d) : ""; 
 export const formatDateTime = using(dateTime);
 export const formatDate = using(date);
 export const formatTime = using(time);
+export const usd = (cents) => `US$${(cents / 100).toFixed(2)}`;
 export const money = (n) => (n === 0 ? "Free" : `Rs ${Number(n).toLocaleString("en-PK")}`);
 export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const MODES = { online: "Online", "in-person": "In person", both: "Online or in person" };

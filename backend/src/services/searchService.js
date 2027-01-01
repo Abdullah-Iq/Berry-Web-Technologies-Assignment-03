@@ -35,7 +35,7 @@ async function semanticSearch(query, allowedIds) {
       status = "in-memory";
     }
     const results = hits
-      .filter((h) => allowedIds.has(h.id) && h.score >= env.gemini.minSimilarity)
+      .filter((h) => allowedIds.has(h.id) && h.score >= env.embeddings.minSimilarity)
       .sort((a, b) => b.score - a.score);
     return { results, status };
   } catch (error) {

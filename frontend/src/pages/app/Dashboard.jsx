@@ -10,10 +10,11 @@ import { useLive } from "../../hooks/useLive";
 export function Dashboard() {
   const { profile, role } = useAuth();
   const { uid } = profile;
-  const { data: bookings, loading } = useLive(() => query(collection(db, "bookings"), where("participants", "array-contains", uid), orderBy("start", "desc"), limit(50)), [uid]);
+  const { data: bookings, loading, error } = useLive(() => query(collection(db, "bookings"), where("participants", "array-contains", uid), orderBy("start", "desc"), limit(50)), [uid]);
   const { data: tasks } = useLive(() => query(collection(db, "tasks"), where("userId", "==", uid), orderBy("createdAt", "desc"), limit(50)), [uid]);
   const { conversations } = useNotifications();
   if (loading) return <Spinner />;
+  if (error) return <Empty title="Your dashboard could not be loaded">Please refresh the page.</Empty>;
   const all = bookings || [];
   const upcoming = all.filter((b) => ["pending", "confirmed"].includes(b.status) && b.end.toMillis() > Date.now()).reverse();
   const tutor = role === "tutor";

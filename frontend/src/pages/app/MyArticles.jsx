@@ -9,12 +9,12 @@ import { formatDate } from "../../utils/format";
 
 export function MyArticles() {
   const { uid } = useAuth().profile;
-  const { data, loading } = useLive(() => query(collection(db, "articles"), where("authorId", "==", uid), orderBy("createdAt", "desc")), [uid]);
+  const { data, loading, error } = useLive(() => query(collection(db, "articles"), where("authorId", "==", uid), orderBy("createdAt", "desc")), [uid]);
   const [run, busy] = useAction();
   return (
     <>
       <PageHeader title="My articles" action={<Link to="/app/articles/new" className={buttonClass()}>Write an article</Link>}>Share free lessons to show students how you teach.</PageHeader>
-      {loading ? <Spinner /> : !data?.length ? <Empty title="You have not written anything yet" /> : (
+      {loading ? <Spinner /> : error ? <Empty title="Articles could not be loaded">Please refresh the page.</Empty> : !data?.length ? <Empty title="You have not written anything yet" /> : (
         <ul className="space-y-3">{data.map((a) => (
           <li key={a.id} className="card flex flex-wrap items-center justify-between gap-4">
             <div><p className="font-bold">{a.title}</p><p className="mt-1 flex items-center gap-2 text-sm text-slate-500">{formatDate(a.createdAt)} <Status value={a.status} /></p></div>

@@ -10,13 +10,13 @@ import { money } from "../../utils/format";
 
 export function MyListings() {
   const { uid } = useAuth().profile;
-  const { data, loading } = useLive(() => query(collection(db, "listings"), where("tutorId", "==", uid), orderBy("createdAt", "desc")), [uid]);
+  const { data, loading, error } = useLive(() => query(collection(db, "listings"), where("tutorId", "==", uid), orderBy("createdAt", "desc")), [uid]);
   const [run, busy] = useAction();
   const add = <Link to="/app/listings/new" className={buttonClass()}>Add a listing</Link>;
   return (
     <>
       <PageHeader title="My listings" action={add}>Each listing is one subject or course you teach.</PageHeader>
-      {loading ? <Spinner /> : !data?.length ? <Empty title="You have no listings yet">Add one so students can find and book you.</Empty> : (
+      {loading ? <Spinner /> : error ? <Empty title="Listings could not be loaded">Please refresh the page.</Empty> : !data?.length ? <Empty title="You have no listings yet">Add one so students can find and book you.</Empty> : (
         <ul className="space-y-3">{data.map((l) => (
           <li key={l.id} className="card flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0"><p className="font-bold">{l.title}</p><p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">{money(l.pricePerHour)} / hour <Stars value={l.ratingAvg} count={l.ratingCount} /> <Status value={l.hidden ? "hidden" : l.status} /></p></div>

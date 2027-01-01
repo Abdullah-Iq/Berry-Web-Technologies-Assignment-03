@@ -14,8 +14,8 @@ Web Technology semester project. It grew out of Berry Assignments 01 to 03: the 
 | Backend | Node.js, Express, Firebase Admin SDK, Zod |
 | Database and login | Cloud Firestore, Firebase Authentication (email and Google) |
 | Files | Cloudinary, uploaded through the server |
-| Search | Keyword + Fuse.js + Gemini embeddings with Firestore vector search |
-| Extras | CKEditor 5, Fabric.js, WebRTC, Stripe (test mode), Google Maps or OpenStreetMap, react-select, react-phone-number-input |
+| Search | Keyword + Fuse.js + Jina AI embeddings with Firestore vector search |
+| Extras | CKEditor 5, Fabric.js, WebRTC, Paddle (sandbox), Google Maps or OpenStreetMap, react-select, react-phone-number-input |
 
 ## Folders
 
@@ -74,15 +74,30 @@ You need Node.js 20 or newer.
 |---|---|---|
 | backend | `FIREBASE_PROJECT_ID`, and `FIREBASE_SERVICE_ACCOUNT_PATH` or `FIREBASE_SERVICE_ACCOUNT_JSON` | everything |
 | backend | `CLIENT_URL`, `CORS_ORIGINS` | the website's address |
-| backend | `GEMINI_API_KEY` | semantic search ([free key](https://aistudio.google.com/apikey)). After adding it run `npm run reindex` |
+| backend | `JINA_API_KEY` | semantic search ([free key](https://jina.ai/api-dashboard/key-manager), non-commercial use). After adding it run `npm run reindex` |
 | backend | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | uploads. Without them, development saves to a local folder |
-| backend | `STRIPE_SECRET_KEY` (`sk_test_...`), `STRIPE_WEBHOOK_SECRET` | payments |
+| backend | `PADDLE_API_KEY` (contains `_sdbx`), `PADDLE_WEBHOOK_SECRET`, `PKR_PER_USD` | payments. See "Payments" below |
 | backend | `GOOGLE_MAPS_SERVER_KEY` | "Find on map" (Geocoding API) |
 | backend | `SEED_PASSWORD` | password for the demo accounts |
 | frontend | `VITE_API_URL`, `VITE_FIREBASE_*` | everything |
+| frontend | `VITE_PADDLE_CLIENT_TOKEN` (`test_...`) | the payment form |
 | frontend | `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_MAP_ID` | Google Maps. Without them, OpenStreetMap is used |
 
-Google Maps needs a billing account on Google Cloud. If you use it, turn on **Maps JavaScript API**, **Places API (New)**, **Routes API** and **Geocoding API**. Limit the browser key to your website addresses and the server key to the Geocoding API.
+### Payments
+
+Berry uses a [Paddle sandbox](https://sandbox-vendors.paddle.com/signup) account, so no real money moves.
+
+1. **Settings > Authentication**: make an API key with read and write permission for transactions and adjustments, and a client-side token.
+2. **Checkout > Checkout settings > Default payment link**: enter your website's address and save. Paddle refuses every payment until this is set, and it does not accept `localhost`.
+3. Put the API key in `backend/.env` and the token in `frontend/.env`, then restart both servers.
+
+Paddle cannot charge in rupees. Prices are converted to US dollars at the fixed rate in `PKR_PER_USD`, with a minimum of US$0.70. The webhook is optional on your own computer, because the booking page also asks the server to check with Paddle.
+
+Paddle does not accept businesses that mainly sell human services, so a real launch would need another provider.
+
+### Google Maps
+
+The free [Maps Demo Key](https://developers.google.com/maps/documentation/javascript/demo-key) needs no billing account but allows only 100 requests a day for each service. With a normal key, which needs billing, turn on **Maps JavaScript API**, **Places API (New)**, **Routes API** and **Geocoding API**. Limit the browser key to your website addresses and the server key to the Geocoding API.
 
 ## Demo accounts
 
@@ -96,7 +111,7 @@ Google Maps needs a billing account on Google Cloud. If you use it, turn on **Ma
 
 To make your own account an admin, sign up, then run `npm run make-admin -- you@example.com`.
 
-Test card for Stripe: `4242 4242 4242 4242`, any future date, any CVC.
+Test card for Paddle's sandbox: `4242 4242 4242 4242`, any future date, any CVC.
 
 ## Tests
 
@@ -109,13 +124,13 @@ The rules and API tests need the Firebase emulators, which need Java 25 or newer
 
 ## Deploy to Vercel
 
-Create two Vercel projects from the same repository.
+Create two Vercel projects from the same repository. `backend/vercel.json` runs the API in Mumbai (`bom1`), next to the Firestore database. Change it if your database is elsewhere.
 
 1. **Backend:** root directory `backend`. Add the backend variables. Use `FIREBASE_SERVICE_ACCOUNT_JSON` (the whole file on one line) instead of the path. Set `NODE_ENV` to `production`.
 2. **Frontend:** root directory `frontend`. Set `VITE_API_URL` to `https://YOUR-API.vercel.app/api` plus the Firebase values.
 3. Set the backend's `CLIENT_URL` and `CORS_ORIGINS` to the frontend's address and redeploy.
 4. Firebase > Authentication > Settings > **Authorized domains**: add the frontend's domain.
-5. Stripe (test mode) > Webhooks: add `https://YOUR-API.vercel.app/api/payments/webhook` for `checkout.session.completed`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+5. Paddle sandbox > Notifications: add the URL `https://YOUR-API.vercel.app/api/payments/webhook` for `transaction.completed` and `adjustment.updated`. Put its secret key in `PADDLE_WEBHOOK_SECRET`. Change the default payment link to the live website.
 6. Cloudinary > Settings > Security: allow delivery of PDF files if you want PDF chat attachments on a free account.
 
 ## Known limits

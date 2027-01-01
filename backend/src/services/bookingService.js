@@ -4,7 +4,7 @@ import { badRequest, conflict, forbidden, notFound } from "../utils/httpError.js
 import { docToJson } from "../utils/serialize.js";
 import { candidateStarts, formatPk, lessonPrice, pkDate, unitsFor } from "../utils/slots.js";
 import { notify } from "./notificationService.js";
-import { refundPayment } from "./paymentService.js";
+import { refundPayment, toUsdCents } from "./paymentService.js";
 import { clearSearchCache } from "./searchService.js";
 
 const MAX_DAYS_AHEAD = 60;
@@ -28,6 +28,9 @@ export async function freeSlots(listingId, { date, duration }, user) {
   const taken = new Set(locks.filter((l) => l.exists).map((l) => l.get("unit")));
   return starts.filter((s) => unitsFor(s, duration).every((u) => !taken.has(u))).map((s) => new Date(s).toISOString());
 }
+
+/** Copied into the booking, so later edits to the listing do not move a booked lesson. */
+const meetingPlace = ({ address, city }) => (!address ? city : address.includes(city) ? address : `${address}, ${city}`);
 
 /**
  * Conflict prevention: a booking claims one lock document per 30-minute unit for both
@@ -53,8 +56,8 @@ export async function createBooking(input, user) {
     studentId: user.uid, studentName: user.name,
     participants: [listing.tutorId, user.uid],
     start: Timestamp.fromMillis(startMs), end: Timestamp.fromMillis(startMs + input.duration * 60000),
-    duration: input.duration, mode: input.mode, phone: input.phone, note: input.note,
-    price, status: "pending", paymentStatus: price === 0 ? "free" : "unpaid", reviewed: false,
+    duration: input.duration, mode: input.mode, place: input.mode === "in-person" ? meetingPlace(listing) : "", phone: input.phone, note: input.note,
+    price, chargeCents: toUsdCents(price), status: "pending", paymentStatus: price === 0 ? "free" : "unpaid", reviewed: false,
     createdAt: FieldValue.serverTimestamp(),
   };
   const locks = locksFor(booking);
@@ -102,7 +105,10 @@ export async function changeBooking(id, { action, reason }, user) {
     }
     return b;
   });
-  if (action === "cancel" && before.paymentStatus === "paid") await refundPayment(before.paymentId);
+  if (action === "cancel" && before.paymentStatus === "paid") {
+    // The lesson is already cancelled, so a Paddle problem must not undo that. Opening the booking retries the refund.
+    await refundPayment(before.paymentId).catch((error) => console.error("Refund will be retried:", error.message));
+  }
   await notify(before.participants.find((p) => p !== user.uid), {
     type: "booking", title: rule.title,
     body: `${before.listingTitle}, ${formatPk(before.start.toDate())}.${reason ? ` Reason: ${reason}` : ""}`,

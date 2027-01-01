@@ -18,7 +18,7 @@ export const embeddingText = (l) =>
 export async function indexListing(id, listing) {
   if (!isConfigured()) return false;
   try {
-    const vector = await embed(embeddingText(listing), "RETRIEVAL_DOCUMENT");
+    const vector = await embed(embeddingText(listing), "retrieval.passage");
     await db.doc(`listingEmbeddings/${id}`).set({ embedding: FieldValue.vector(vector), updatedAt: FieldValue.serverTimestamp() });
     return true;
   } catch (error) {

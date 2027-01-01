@@ -64,8 +64,7 @@ export const bookingActionSchema = z.object({
   reason: z.string().trim().max(300).default(""),
 });
 export const reviewSchema = z.object({ rating: z.number().int().min(1).max(5), comment: z.string().trim().min(5).max(1000) });
-export const checkoutSchema = z.object({ bookingId: id });
-export const verifyPaymentSchema = z.object({ sessionId: z.string().startsWith("cs_").max(200) });
+export const paymentSchema = z.object({ bookingId: id });
 
 export const uploadSchema = z.object({
   purpose: z.enum(["avatar", "listing", "article", "chat"]),

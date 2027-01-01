@@ -292,7 +292,7 @@
           }
         },
         {
-          "name": "verify (student)",
+          "name": "sync (student or tutor)",
           "request": {
             "method": "POST",
             "header": [
@@ -301,10 +301,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/payments/verify",
+            "url": "{{baseUrl}}/payments/sync",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sessionId\": \"cs_test_replace_me\"\n}"
+              "raw": "{\n  \"bookingId\": \"{{bookingId}}\"\n}"
             }
           }
         }

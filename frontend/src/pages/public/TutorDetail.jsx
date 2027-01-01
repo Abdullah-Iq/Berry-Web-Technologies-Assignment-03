@@ -21,7 +21,7 @@ export function TutorDetail() {
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true });
   const [run, busy] = useAction();
-  const { data: reviews } = useLive(() => query(collection(db, "reviews"), where("listingId", "==", id), orderBy("createdAt", "desc"), limit(20)), [id]);
+  const { data: reviews, loading: reviewsLoading, error: reviewsError } = useLive(() => query(collection(db, "reviews"), where("listingId", "==", id), orderBy("createdAt", "desc"), limit(20)), [id]);
 
   useEffect(() => {
     let current = true;
@@ -72,7 +72,7 @@ export function TutorDetail() {
               <li key={r.id} className="card"><p className="font-bold">{r.studentName} <span className="text-amber-700" aria-label={`${r.rating} out of 5`}>{"★".repeat(r.rating)}</span></p>
                 <p className="mt-1 text-sm leading-6 text-slate-600">{r.comment}</p><p className="mt-1 text-xs text-slate-500">{formatDate(r.createdAt)}</p></li>))}
             </ul>
-          ) : <p className="mt-3 text-sm text-slate-500">No reviews yet. Students can review a lesson after it is finished.</p>}
+          ) : <p className="mt-3 text-sm text-slate-500">{reviewsError ? "Reviews could not be loaded. Please refresh the page." : reviewsLoading ? "Loading reviews..." : "No reviews yet. Students can review a lesson after it is finished."}</p>}
         </section>
       </div>
       <aside className="card lg:sticky lg:top-24">

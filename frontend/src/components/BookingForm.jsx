@@ -66,7 +66,7 @@ export function BookingForm({ listing }) {
       <Field label="Phone number" as="div" error={phoneError} hint="Shared only with this tutor."><PhoneInput aria-label="Phone number" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} /></Field>
       <Field label="What do you need help with? (optional)"><Textarea rows={3} maxLength={500} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} /></Field>
       <Button type="submit" busy={busy} disabled={!form.start} className="w-full">{form.start ? `Request for ${money(price)}` : "Choose a time"}</Button>
-      <p className="text-xs text-slate-500">You pay only after the tutor confirms.</p>
+      <p className="text-xs text-slate-500">You pay only after the tutor confirms. Card payments are charged in US dollars.</p>
     </form>
   );
 }

@@ -18,7 +18,7 @@ Base URL: `http://localhost:5000/api`. Import [berry.postman_collection.json](be
 | 404 | Not found |
 | 409 | Conflict, such as a time that was just booked |
 | 429 | Too many requests |
-| 503 | A service such as Stripe is not set up |
+| 503 | A service such as Paddle is not set up |
 
 ## Listings
 
@@ -81,9 +81,9 @@ Base URL: `http://localhost:5000/api`. Import [berry.postman_collection.json](be
 
 | Method and path | Who | What |
 |---|---|---|
-| POST `/payments/checkout` | student | `{ "bookingId": "..." }` returns `{ "url": "https://checkout.stripe.com/..." }` |
-| POST `/payments/verify` | student | `{ "sessionId": "cs_test_..." }` returns `{ "paid": true, "bookingId": "..." }` |
-| POST `/payments/webhook` | Stripe | Checked with Stripe's signature |
+| POST `/payments/checkout` | student | `{ "bookingId": "..." }` returns `{ "transactionId": "txn_..." }`, which the website opens in Paddle's form |
+| POST `/payments/sync` | student or tutor of the booking | `{ "bookingId": "..." }`. The server asks Paddle about the payment or refund and returns `{ "paymentStatus": "paid" }` |
+| POST `/payments/webhook` | Paddle | Checked with Paddle's signature |
 
 ## Files
 

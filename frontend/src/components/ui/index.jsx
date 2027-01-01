@@ -61,7 +61,7 @@ export const Badge = ({ tone = "slate", children }) => {
 export const STATUS_TONES = {
   pending: "amber", confirmed: "green", completed: "violet", cancelled: "slate", declined: "rose", active: "green", paused: "slate",
   suspended: "rose", open: "amber", resolved: "green", dismissed: "slate", paid: "green", unpaid: "amber", refunded: "slate",
-  "refund-pending": "amber", free: "slate", new: "amber", read: "slate", published: "green", draft: "slate", hidden: "rose",
+  "refund-pending": "amber", "refund-rejected": "rose", free: "slate", new: "amber", read: "slate", published: "green", draft: "slate", hidden: "rose",
 };
 export const Status = ({ value }) => <Badge tone={STATUS_TONES[value]}>{value.replace("-", " ")}</Badge>;
 

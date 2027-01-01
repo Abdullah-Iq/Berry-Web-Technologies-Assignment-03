@@ -22,7 +22,6 @@ const CompleteProfile = page(() => import("./pages/auth/CompleteProfile"), "Comp
 const Dashboard = page(() => import("./pages/app/Dashboard"), "Dashboard");
 const Bookings = page(() => import("./pages/app/Bookings"), "Bookings");
 const BookingDetail = page(() => import("./pages/app/BookingDetail"), "BookingDetail");
-const PaymentSuccess = page(() => import("./pages/app/PaymentSuccess"), "PaymentSuccess");
 const Classroom = page(() => import("./pages/app/Classroom"), "Classroom");
 const Messages = page(() => import("./pages/app/Messages"), "Messages");
 const Planner = page(() => import("./pages/app/Planner"), "Planner");
@@ -80,7 +79,6 @@ export default function App() {
             <Route path="app" element={<Dashboard />} />
             <Route path="app/bookings" element={<Bookings />} />
             <Route path="app/bookings/:id" element={<BookingDetail />} />
-            <Route path="app/payments/success" element={<PaymentSuccess />} />
             <Route path="app/classroom/:id" element={<Classroom />} />
             <Route path="app/planner" element={<Planner />} />
           </Route>

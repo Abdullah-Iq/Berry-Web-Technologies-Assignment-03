@@ -14,21 +14,21 @@ export const env = {
     serviceAccountPath: process.env.FIREBASE_SERVICE_ACCOUNT_PATH,
     serviceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
   },
-  gemini: {
-    apiKey: process.env.GEMINI_API_KEY,
-    model: process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001",
+  embeddings: {
+    apiKey: process.env.JINA_API_KEY,
+    model: process.env.JINA_EMBEDDING_MODEL || "jina-embeddings-v3",
     dimensions: 768,
-    minSimilarity: Number(process.env.SEMANTIC_MIN_SIMILARITY) || 0.6,
+    minSimilarity: Number(process.env.SEMANTIC_MIN_SIMILARITY) || 0.2,
   },
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME,
     apiKey: process.env.CLOUDINARY_API_KEY,
     apiSecret: process.env.CLOUDINARY_API_SECRET,
   },
-  stripe: {
-    secretKey: process.env.STRIPE_SECRET_KEY,
-    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
-    currency: process.env.STRIPE_CURRENCY || "pkr",
+  paddle: {
+    apiKey: process.env.PADDLE_API_KEY,
+    webhookSecret: process.env.PADDLE_WEBHOOK_SECRET,
+    pkrPerUsd: Number(process.env.PKR_PER_USD) || 280,
   },
   googleMapsServerKey: process.env.GOOGLE_MAPS_SERVER_KEY,
 };

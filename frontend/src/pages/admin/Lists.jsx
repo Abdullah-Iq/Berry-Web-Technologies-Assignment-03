@@ -10,13 +10,14 @@ import { formatDateTime, money } from "../../utils/format";
 function AdminList({ title, intro, collection, columns }) {
   const [rows, setRows] = useState(null);
   const [next, setNext] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [run, busy] = useAction();
   const load = (after) => run(async () => {
     const page = await api.get(`/admin/list/${collection}`, { params: { limit: 15, after } });
     setRows((old) => [...(after ? old : []), ...page.results]);
     setNext(page.next);
   });
-  useEffect(() => { load().then((ok) => ok || setRows([])); }, [collection]);
+  useEffect(() => { setFailed(false); load().then((ok) => ok || setFailed(true)); }, [collection]);
   const change = (path, body, message) => run(async () => {
     const updated = await api.patch(path, body);
     setRows((old) => old.map((r) => (r.id === updated.id ? updated : r)));
@@ -24,7 +25,7 @@ function AdminList({ title, intro, collection, columns }) {
   return (
     <>
       <PageHeader title={title}>{intro}</PageHeader>
-      {!rows ? <Spinner /> : rows.length === 0 ? <Empty title="Nothing here yet" /> : (
+      {failed ? <Empty title="This list could not be loaded">Please refresh the page.</Empty> : !rows ? <Spinner /> : rows.length === 0 ? <Empty title="Nothing here yet" /> : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="w-full min-w-[680px] text-left text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500"><tr>{columns.map(([name]) => <th key={name} scope="col" className="px-4 py-3">{name}</th>)}</tr></thead>

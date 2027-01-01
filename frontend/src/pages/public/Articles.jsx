@@ -15,6 +15,7 @@ export function Articles() {
   const [category, setCategory] = useState("");
   const [items, setItems] = useState(null);
   const [more, setMore] = useState(false);
+  const [failed, setFailed] = useState(false);
   const cursor = useRef(null);
   const latest = useRef(0);
   const { options } = useCategories();
@@ -34,13 +35,14 @@ export function Articles() {
   };
   useEffect(() => {
     setItems(null);
-    run(() => load(true)).then((ok) => ok || setItems([]));
+    setFailed(false);
+    run(() => load(true)).then((ok) => ok || setFailed(true));
   }, [category]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <PageHeader title="Learn for free" action={<div className="w-56"><Select aria-label="Subject" isClearable placeholder="All subjects" options={options} value={category} onChange={setCategory} /></div>}>Short lessons and advice written by Berry tutors.</PageHeader>
-      {!items ? <Spinner /> : items.length === 0 ? <Empty title="No articles here yet">Try another subject.</Empty> : (
+      {failed ? <Empty title="Articles could not be loaded">Please refresh the page.</Empty> : !items ? <Spinner /> : items.length === 0 ? <Empty title="No articles here yet">Try another subject.</Empty> : (
         <ul className="divide-y divide-slate-200 border-y border-slate-200">
           {items.map((a) => (
             <li key={a.id} className="py-5"><Badge tone="violet">{a.categoryName}</Badge>

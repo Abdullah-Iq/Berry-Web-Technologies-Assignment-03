@@ -19,7 +19,7 @@ if (env.isProduction) app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: env.corsOrigins }));
 
-// The webhook needs the untouched body to check Stripe's signature, so it comes before express.json().
+// The webhook needs the untouched body to check Paddle's signature, so it comes before express.json().
 app.post("/api/payments/webhook", express.raw({ type: "application/json" }), webhook);
 
 app.use(express.json({ limit: "200kb" }));

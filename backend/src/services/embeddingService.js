@@ -1,27 +1,30 @@
-import { GoogleGenAI } from "@google/genai";
 import { env } from "../config/env.js";
 
-let client;
 const queryCache = new Map();
 
-export const isConfigured = () => Boolean(env.gemini.apiKey);
+export const isConfigured = () => Boolean(env.embeddings.apiKey);
 
-/** taskType: RETRIEVAL_DOCUMENT when saving a listing, RETRIEVAL_QUERY when searching. */
-export async function embed(text, taskType) {
-  client ??= new GoogleGenAI({ apiKey: env.gemini.apiKey });
-  const response = await client.models.embedContent({
-    model: env.gemini.model,
-    contents: text,
-    config: { taskType, outputDimensionality: env.gemini.dimensions },
+/**
+ * Turns text into a vector with Jina AI. task is "retrieval.passage" when saving a listing and
+ * "retrieval.query" when searching: the model is trained to match short questions to longer texts.
+ */
+export async function embed(text, task) {
+  const { apiKey, model, dimensions } = env.embeddings;
+  const response = await fetch("https://api.jina.ai/v1/embeddings", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ model, task, dimensions, input: [text] }),
+    signal: AbortSignal.timeout(10_000),
   });
-  return response.embeddings[0].values;
+  if (!response.ok) throw new Error(`Jina answered ${response.status}: ${(await response.text()).slice(0, 200)}`);
+  return (await response.json()).data[0].embedding;
 }
 
 /** Repeated searches reuse the vector, which saves quota and time. */
 export async function embedQuery(text) {
   const key = text.toLowerCase();
   if (queryCache.has(key)) return queryCache.get(key);
-  const vector = await embed(text, "RETRIEVAL_QUERY");
+  const vector = await embed(text, "retrieval.query");
   if (queryCache.size >= 200) queryCache.delete(queryCache.keys().next().value);
   queryCache.set(key, vector);
   return vector;
